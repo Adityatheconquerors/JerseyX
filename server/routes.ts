@@ -138,14 +138,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid email or password" });
       }
 
-      // For development, we'll accept both bcrypt hashed passwords and simple hashed passwords
-      let passwordValid = false;
-      try {
-        passwordValid = await bcrypt.compare(password, user.password);
-      } catch {
-        // Fallback to simple hash comparison for backwards compatibility
-        passwordValid = user.password === password;
-      }
+      // Compare raw password with bcrypt hashed password
+      const passwordValid = await bcrypt.compare(password, user.password);
 
       if (!passwordValid) {
         return res.status(401).json({ message: "Invalid email or password" });

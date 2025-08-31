@@ -43,16 +43,11 @@ class AuthService {
 
   async signUp(credentials: SignupCredentials): Promise<AuthUser> {
     try {
-      // Hash password (simplified for demo)
-      const hashedPassword = simpleHash(credentials.password);
-      
+      // Send raw password to backend for proper bcrypt hashing
       const response = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...credentials,
-          password: hashedPassword,
-        }),
+        body: JSON.stringify(credentials),
       });
 
       if (!response.ok) {
@@ -71,16 +66,11 @@ class AuthService {
 
   async signIn(credentials: LoginCredentials): Promise<AuthUser> {
     try {
-      // Hash password (simplified for demo)
-      const hashedPassword = simpleHash(credentials.password);
-      
+      // Send raw password to backend for proper bcrypt comparison
       const response = await fetch('/api/auth/signin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...credentials,
-          password: hashedPassword,
-        }),
+        body: JSON.stringify(credentials),
       });
 
       if (!response.ok) {
