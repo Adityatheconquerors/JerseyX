@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +35,16 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const { signIn, signUp, loading } = useAuth();
   const { toast } = useToast();
 
+  // Reset everything when modal opens
+  React.useEffect(() => {
+    if (isOpen) {
+      setIsLoginMode(true);
+      loginForm.reset();
+      signupForm.reset();
+    }
+  }, [isOpen]);
+
+
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -42,7 +52,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
       email: "",
       password: "",
     },
-    mode: "onChange", // Enable real-time validation
+    mode: "onSubmit", // Change to onSubmit to minimize validation conflicts
   });
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
@@ -53,7 +63,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
       confirmPassword: "",
       fullName: "",
     },
-    mode: "onChange", // Enable real-time validation
+    mode: "onSubmit", // Change to onSubmit to minimize validation conflicts
   });
 
   const onLoginSubmit = async (values: z.infer<typeof loginSchema>) => {
@@ -110,7 +120,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </DialogHeader>
 
         {isLoginMode ? (
-          <Form {...loginForm}>
+          <Form {...loginForm} key="login-form">
             <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4" data-testid="form-login">
               <FormField
                 control={loginForm.control}
@@ -144,7 +154,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
             </form>
           </Form>
         ) : (
-          <Form {...signupForm}>
+          <Form {...signupForm} key="signup-form">
             <form onSubmit={signupForm.handleSubmit(onSignupSubmit)} className="space-y-4" data-testid="form-signup">
               <FormField
                 control={signupForm.control}
