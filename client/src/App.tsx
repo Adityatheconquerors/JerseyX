@@ -8,6 +8,7 @@ import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { useState } from "react";
 import { type Product } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
 import Home from "@/pages/home";
 import Products from "@/pages/products";
 import Checkout from "@/pages/checkout";
@@ -16,6 +17,30 @@ import NotFound from "@/pages/not-found";
 
 function Router() {
   const [cartItems, setCartItems] = useState<Product[]>([]);
+  const { toast } = useToast();
+
+  const handleAddToCart = (product: Product) => {
+    setCartItems(prev => {
+      // Check if product is already in cart
+      const existingItem = prev.find(item => item.id === product.id);
+      if (existingItem) {
+        // Product already in cart, show message
+        toast({
+          title: "Already in cart",
+          description: `${product.name} is already in your cart.`,
+          variant: "default",
+        });
+        return prev;
+      }
+      // Add new product to cart
+      toast({
+        title: "Added to cart!",
+        description: `${product.name} has been added to your cart.`,
+        variant: "default",
+      });
+      return [...prev, product];
+    });
+  };
 
   const handleBuyNow = (product: Product) => {
     // Store product in localStorage for checkout
@@ -31,8 +56,8 @@ function Router() {
       <Navigation cartItemCount={cartItems.length} />
       <main className="flex-1">
         <Switch>
-          <Route path="/" component={() => <Home onBuyNow={handleBuyNow} />} />
-          <Route path="/products" component={() => <Products onBuyNow={handleBuyNow} />} />
+          <Route path="/" component={() => <Home onBuyNow={handleBuyNow} onAddToCart={handleAddToCart} />} />
+          <Route path="/products" component={() => <Products onBuyNow={handleBuyNow} onAddToCart={handleAddToCart} />} />
           <Route path="/checkout" component={Checkout} />
           <Route path="/success" component={Success} />
           <Route component={NotFound} />

@@ -8,9 +8,10 @@ import { type Product } from "@shared/schema";
 
 interface ProductsProps {
   onBuyNow: (product: Product) => void;
+  onAddToCart: (product: Product) => void;
 }
 
-export default function Products({ onBuyNow }: ProductsProps) {
+export default function Products({ onBuyNow, onAddToCart }: ProductsProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("name");
@@ -106,6 +107,7 @@ export default function Products({ onBuyNow }: ProductsProps) {
               key={product.id}
               product={product}
               onBuyNow={onBuyNow}
+              onAddToCart={onAddToCart}
               showAddToCart
             />
           ))}

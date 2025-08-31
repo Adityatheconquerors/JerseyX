@@ -6,9 +6,10 @@ import { type Product } from "@shared/schema";
 
 interface HomeProps {
   onBuyNow: (product: Product) => void;
+  onAddToCart: (product: Product) => void;
 }
 
-export default function Home({ onBuyNow }: HomeProps) {
+export default function Home({ onBuyNow, onAddToCart }: HomeProps) {
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
@@ -113,6 +114,7 @@ export default function Home({ onBuyNow }: HomeProps) {
                   key={product.id}
                   product={product}
                   onBuyNow={onBuyNow}
+                  onAddToCart={onAddToCart}
                   showAddToCart
                 />
               ))}

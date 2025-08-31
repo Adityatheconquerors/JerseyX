@@ -5,10 +5,11 @@ import { type Product } from "@shared/schema";
 interface ProductCardProps {
   product: Product;
   onBuyNow: (product: Product) => void;
+  onAddToCart?: (product: Product) => void;
   showAddToCart?: boolean;
 }
 
-export function ProductCard({ product, onBuyNow, showAddToCart = false }: ProductCardProps) {
+export function ProductCard({ product, onBuyNow, onAddToCart, showAddToCart = false }: ProductCardProps) {
   return (
     <Card className="product-card transition-all duration-300 hover:shadow-lg hover:-translate-y-1" data-testid={`card-product-${product.id}`}>
       <div className="aspect-square overflow-hidden rounded-t-lg">
@@ -36,11 +37,12 @@ export function ProductCard({ product, onBuyNow, showAddToCart = false }: Produc
             </span>
           </div>
           <div className="flex gap-2">
-            {showAddToCart && (
+            {showAddToCart && onAddToCart && (
               <Button 
                 variant="outline" 
                 size="sm" 
                 className="flex-1"
+                onClick={() => onAddToCart(product)}
                 data-testid={`button-add-cart-${product.id}`}
               >
                 Add to Cart
