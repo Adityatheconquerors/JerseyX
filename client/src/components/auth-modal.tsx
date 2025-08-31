@@ -35,12 +35,16 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const { signIn, signUp, loading } = useAuth();
   const { toast } = useToast();
 
+  // Debug: Log auth state
+  console.log('Auth modal - loading:', loading);
+
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
     },
+    mode: "onChange", // Enable real-time validation
   });
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
@@ -51,6 +55,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
       confirmPassword: "",
       fullName: "",
     },
+    mode: "onChange", // Enable real-time validation
   });
 
   const onLoginSubmit = async (values: z.infer<typeof loginSchema>) => {
@@ -143,12 +148,23 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         ) : (
           <Form {...signupForm}>
             <form onSubmit={signupForm.handleSubmit(onSignupSubmit)} className="space-y-4" data-testid="form-signup">
+              <div>
+                <label htmlFor="test-fullname">Full Name (Test)</label>
+                <input 
+                  id="test-fullname"
+                  type="text" 
+                  placeholder="Enter your full name"
+                  className="w-full p-2 border border-gray-300 rounded"
+                  onChange={(e) => signupForm.setValue('fullName', e.target.value)}
+                  data-testid="input-fullname-test"
+                />
+              </div>
               <FormField
                 control={signupForm.control}
                 name="fullName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>Full Name (Hook Form)</FormLabel>
                     <FormControl>
                       <Input {...field} data-testid="input-fullname" />
                     </FormControl>
